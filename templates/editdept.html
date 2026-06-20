@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-6 col-md-8">
+            <div class="premium-card edit-border">
+                <div class="premium-header">
+                    <div class="header-icon edit-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3 class="fw-bold m-0">Edit Department</h3>
+                    <p class="text-muted small">Updating: <strong>{{ data.dept_name }}</strong></p>
+                </div>
+
+                <div class="premium-body">
+                    <form method="POST" action="/myapp/edit_dept_post/{{ data.id }}">
+                        {% csrf_token %}
+
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-semibold">Department Name</label>
+                            <input type="text" name="dept_name" class="form-control premium-input"
+                                   value="{{ data.dept_name }}" required>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" class="form-control premium-input" rows="5" required>{{ data.description }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3">
+                            <a href="/myapp/view_department/" class="text-decoration-none text-muted fw-bold">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-dark premium-btn px-4">
+                                Update Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Reuse styles from Add page with these additions */
+    .edit-border { border-top: 4px solid #343a40; }
+    .edit-icon {
+        background: #f8f9fa;
+        color: #343a40;
+    }
+    .premium-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        overflow: hidden;
+    }
+    .premium-header { padding: 40px 40px 20px; text-align: center; }
+    .header-icon {
+        width: 50px; height: 50px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 15px; font-size: 1.2rem;
+    }
+    .premium-body { padding: 0 40px 40px; }
+    .premium-input {
+        padding: 12px 15px;
+        border-radius: 10px;
+        border: 1.5px solid #edf2f7;
+        background: #f8fafc;
+    }
+    .premium-btn {
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

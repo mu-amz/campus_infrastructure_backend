@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-6 col-md-8">
+            <div class="premium-card">
+                <div class="premium-header">
+                    <div class="header-icon">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <h3 class="fw-bold m-0">Add New Department</h3>
+                    <p class="text-muted small">Register a new academic or administrative unit</p>
+                </div>
+
+                <div class="premium-body">
+                    <form method="POST" action="/myapp/add_department/">
+                        {% csrf_token %}
+
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-semibold">Department Name</label>
+                            <input type="text" name="dept_name" class="form-control premium-input"
+                                   placeholder="e.g. Department of Physics" required>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-semibold">Department Description</label>
+                            <textarea name="description" class="form-control premium-input" rows="4"
+                                      placeholder="Briefly describe the department's purpose..." required></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3">
+                            <a href="/myapp/view_department/" class="text-decoration-none text-muted fw-bold">
+                                <i class="fas fa-chevron-left me-1"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-primary premium-btn px-4">
+                                Save Department
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .premium-card {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #e0e6ed;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        overflow: hidden;
+    }
+    .premium-header {
+        padding: 40px 40px 20px;
+        text-align: center;
+    }
+    .header-icon {
+        width: 50px; height: 50px;
+        background: #f0f7ff;
+        color: #0d6efd;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 1.2rem;
+    }
+    .premium-body { padding: 0 40px 40px; }
+    .premium-input {
+        padding: 12px 15px;
+        border-radius: 10px;
+        border: 1.5px solid #edf2f7;
+        background: #f8fafc;
+        transition: 0.3s;
+    }
+    .premium-input:focus {
+        background: #fff;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+    }
+    .premium-btn {
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    }
+</style>
+{% endblock %}

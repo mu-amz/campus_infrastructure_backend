@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container animate__animated animate__fadeIn pb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-5 mt-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Faculty Performance</h2>
+            <p class="text-muted small mb-0">Aggregate student feedback and rating analytics.</p>
+        </div>
+        <div class="bg-white border rounded-pill px-4 py-2 shadow-sm">
+            <span class="small fw-bold text-muted text-uppercase tracking-wider">Total Feedbacks:</span>
+            <span class="ms-2 fw-bold text-primary">{{ feedback|length }}</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% regroup feedback by FACULTY as faculty_list %}
+
+        {% for group in faculty_list %}
+        <div class="col-12 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="faculty-avatar me-3">
+                                {{ group.grouper.name|slice:":1" }}
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-dark">{{ group.grouper.name }}</h4>
+                                <span class="text-muted small">{{ group.list|length }} Feedbacks Received</span>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <label class="label-hint text-end">FACULTY RATING</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <h3 class="fw-800 text-primary mb-0">
+                                    {% with total=0 %}
+                                        <i class="fas fa-star text-warning me-1"></i>
+                                    {% endwith %}
+                                </h3>
+                                <div class="rating-stars-gold">
+                                    {% for star in "12345" %}
+                                        <i class="fas fa-star {% if forloop.counter <= group.list.0.rating %}text-warning{% else %}text-light{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        {% for item in group.list %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-3 rounded-3 border bg-light h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="small fw-bold text-dark">
+                                        <i class="far fa-user-circle me-1"></i> {{ item.STUDENT.name }}
+                                    </div>
+                                    <span class="x-small text-muted">{{ item.date|date:"d M, Y" }}</span>
+                                </div>
+                                <div class="mb-2">
+                                    {% for star in "12345" %}
+                                        <i class="fas fa-star x-small {% if forloop.counter <= item.rating %}text-warning{% else %}text-secondary opacity-25{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                                <p class="small text-muted fst-italic mb-0">
+                                    "{{ item.feedback }}"
+                                </p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="empty-state p-5 bg-white rounded-4 border border-dashed">
+                <i class="fas fa-comments fa-3x text-light mb-3"></i>
+                <h5 class="text-muted">No feedback records found</h5>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Premium Look Elements */
+    .faculty-avatar {
+        width: 55px;
+        height: 55px;
+        background: linear-gradient(135deg, #4f46e5, #06b6d4);
+        color: white;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 800;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+    .label-hint {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #94a3b8;
+        letter-spacing: 1px;
+        display: block;
+    }
+
+    .fw-800 { font-weight: 800; }
+    .x-small { font-size: 11px; }
+
+    .rating-stars-gold {
+        font-size: 1.2rem;
+    }
+
+    .card {
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+    }
+
+    .bg-light {
+        background-color: #f8fafc !important;
+    }
+
+    .tracking-wider { letter-spacing: 1px; }
+</style>
+{% endblock %}

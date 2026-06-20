@@ -1,0 +1,184 @@
+{% extends 'Base.html' %}
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-end mb-4 mt-2">
+        <div>
+            <h2 class="fw-bold mb-1">Campus Departments</h2>
+            <p class="text-muted mb-0">Manage and oversee all academic and administrative units.</p>
+        </div>
+        <a href="/myapp/add_department/" class="btn btn-primary btn-add-custom">
+            <i class="fas fa-plus-circle me-2"></i> Add Department
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="stats-banner">
+                <span class="me-4"><i class="fas fa-university me-2 text-primary"></i> Total Departments: <strong>{{ departments|length }}</strong></span>
+                <span><i class="fas fa-clock me-2 text-success"></i> System Status: <strong>Active</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for dept in departments %}
+        <div class="col-xl-4 col-lg-6">
+            <div class="dept-card-premium">
+                <div class="dept-card-body">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="dept-icon-box">
+                            <i class="fas fa-building-columns"></i>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                                <li><a class="dropdown-item" href="/myapp/edit_dept/{{ dept.id }}"><i class="fas fa-edit me-2 text-warning"></i> Edit</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="/myapp/delete_dept/{{ dept.id }}" onclick="return confirm('Remove {{ dept.dept_name }}?')"><i class="fas fa-trash-alt me-2"></i> Delete</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold text-dark mb-2">{{ dept.dept_name }}</h5>
+                    <p class="dept-desc-text">
+                        {{ dept.description|truncatechars:120 }}
+                    </p>
+                </div>
+
+                <div class="dept-card-footer">
+                    <a href="/myapp/edit_dept/{{ dept.id }}" class="btn-footer-action edit">
+                        Edit Details
+                    </a>
+                    <a href="/myapp/delete_dept/{{ dept.id }}" class="btn-footer-action delete" onclick="return confirm('Delete this department?')">
+                        Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-state-container">
+                <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" alt="Empty" style="width: 80px; opacity: 0.5;">
+                <h4 class="mt-3 fw-bold text-muted">No Departments Found</h4>
+                <p class="text-muted">Start by adding the first department to the college campus.</p>
+                <a href="/myapp/add_department/" class="btn btn-primary px-4">Add Now</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Professional Layout Styles */
+    .btn-add-custom {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    }
+
+    .stats-banner {
+        background: #ffffff;
+        padding: 15px 25px;
+        border-radius: 15px;
+        border: 1px solid #eef2f7;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    /* Premium Department Card */
+    .dept-card-premium {
+        background: #ffffff;
+        border-radius: 20px;
+        border: 1px solid #eef2f7;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .dept-card-premium:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        border-color: #0d6efd;
+    }
+
+    .dept-card-body {
+        padding: 30px;
+        flex-grow: 1;
+    }
+
+    .dept-icon-box {
+        width: 50px;
+        height: 50px;
+        background: #f0f7ff;
+        color: #0d6efd;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+
+    .dept-desc-text {
+        color: #64748b;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+
+    /* Card Actions */
+    .dept-card-footer {
+        padding: 15px 20px;
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-footer-action {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 0.85rem;
+        font-weight: 700;
+        transition: 0.2s;
+    }
+
+    .btn-footer-action.edit {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-footer-action.edit:hover {
+        background: #f1f5f9;
+        color: #000;
+    }
+
+    .btn-footer-action.delete {
+        background: #ffffff;
+        color: #ef4444;
+        border: 1px solid #fee2e2;
+    }
+
+    .btn-footer-action.delete:hover {
+        background: #ef4444;
+        color: #ffffff;
+    }
+
+    /* Empty State */
+    .empty-state-container {
+        padding: 100px 20px;
+        text-align: center;
+        background: white;
+        border-radius: 25px;
+        border: 2px dashed #e2e8f0;
+    }
+</style>
+{% endblock %}

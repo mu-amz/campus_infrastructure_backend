@@ -1,0 +1,163 @@
+{% extends 'Base.html' %}
+{% block content %}
+
+<div class="animated-background" style="z-index: -1;"></div>
+
+<div class="dashboard-container animate__animated animate__fadeIn">
+
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 style="color: var(--text-dark);">Knowledge Dataset</h2>
+            <p>Manage system Q&A pairs with a fluid, modern interface.</p>
+        </div>
+        <button class="btn-logout" style="background: var(--gradient-3); border:none; cursor: pointer; position: relative; z-index: 10;" onclick="togglePanel('addPanel')">
+            <i class="fas fa-plus me-2"></i>Add New Entry
+        </button>
+    </div>
+
+    <div class="modules-grid" style="position: relative; z-index: 5;">
+        {% for ds in data %}
+        <div class="module-card" style="position: relative; cursor: default;">
+            <span class="module-badge">#{{ forloop.counter }}</span>
+            <div class="module-icon-wrapper bg-indigo">
+                <i class="fas fa-question-circle"></i>
+            </div>
+
+            <label class="label-hint">QUESTION</label>
+            <h3 class="mb-3" style="font-size: 1.1rem; line-height: 1.4; color: var(--text-dark); pointer-events: none;">{{ ds.question }}</h3>
+
+            <div class="answer-box mb-4" style="pointer-events: none;">
+                <label class="label-hint">ANSWER</label>
+                <p class="small text-muted mb-0">{{ ds.answer|truncatechars:150 }}</p>
+            </div>
+
+            <div class="d-flex gap-2" style="position: relative; z-index: 20;">
+                <button type="button"
+                        onclick="openEditPanel('{{ ds.id }}', '{{ ds.question|escapejs }}', '{{ ds.answer|escapejs }}')"
+                        class="btn-action-light flex-fill"
+                        style="cursor: pointer !important;">
+                    <i class="fas fa-edit me-1"></i> Edit
+                </button>
+                <a href="/myapp/delete_dataset/{{ ds.id }}/"
+                   onclick="return confirm('Delete this entry?')"
+                   class="btn-action-danger flex-fill text-center"
+                   style="cursor: pointer !important; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                    <i class="fas fa-trash"></i>
+                </a>
+            </div>
+            <div class="mt-3 text-end">
+                <small class="text-muted" style="font-size: 10px;">{{ ds.date|date:"d M Y" }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="addPanel" class="custom-side-panel">
+    <div class="panel-overlay" onclick="togglePanel('addPanel')"></div>
+    <div class="panel-content shadow-lg">
+        <div class="panel-header gradient-1 text-white">
+            <h5 class="fw-bold mb-0">Add New Entry</h5>
+            <button class="btn-close btn-close-white" onclick="togglePanel('addPanel')"></button>
+        </div>
+        <form action="/myapp/add_dataset/" method="post" class="p-4">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-uppercase">Question</label>
+                <input type="text" name="question" required class="form-control custom-input" placeholder="What is the query?">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-uppercase">Answer</label>
+                <textarea name="answer" rows="6" required class="form-control custom-input" placeholder="Type response here..."></textarea>
+            </div>
+            <button type="submit" class="btn-logout w-100" style="background: var(--gradient-1); cursor: pointer;">Save to Dataset</button>
+        </form>
+    </div>
+</div>
+
+<div id="editPanel" class="custom-side-panel">
+    <div class="panel-overlay" onclick="togglePanel('editPanel')"></div>
+    <div class="panel-content shadow-lg">
+        <div class="panel-header gradient-2 text-white">
+            <h5 class="fw-bold mb-0">Update Entry</h5>
+            <button class="btn-close btn-close-white" onclick="togglePanel('editPanel')"></button>
+        </div>
+        <form id="editForm" action="" method="post" class="p-4">
+            {% csrf_token %}
+            <input type="hidden" name="id" id="editId">
+            <div class="mb-3">
+                <label class="form-label small fw-bold">QUESTION</label>
+                <input type="text" name="question" id="editQuestion" required class="form-control custom-input">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold">ANSWER</label>
+                <textarea name="answer" id="editAnswer" rows="6" required class="form-control custom-input"></textarea>
+            </div>
+            <button type="submit" class="btn-logout w-100" style="background: var(--gradient-2); cursor: pointer;">Update Dataset</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    :root {
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --text-dark: #263238;
+    }
+
+    /* Important fixes for clickability */
+    .module-card {
+        z-index: 1;
+        transition: all 0.3s ease;
+    }
+
+    .module-card:hover {
+        z-index: 10;
+        transform: translateY(-10px);
+    }
+
+    .btn-action-light, .btn-action-danger, .btn-logout {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
+
+    /* Original styles continued... */
+    .label-hint { font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: 1px; display: block; margin-bottom: 5px; text-transform: uppercase; }
+    .answer-box { background: rgba(0,0,0,0.03); padding: 15px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); }
+    .custom-input { border-radius: 12px; border: 2px solid #eee; padding: 12px; transition: 0.3s; width: 100%; }
+    .btn-action-light { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 13px; color: var(--text-dark); }
+    .btn-action-danger { border: 1px solid #fee2e2; background: #fff1f1; color: #ef4444; padding: 8px 16px; border-radius: 12px; font-size: 13px; }
+
+    /* Side Panel */
+    .custom-side-panel { position: fixed; top: 0; left: 0; width: 100%; height: 100%; visibility: hidden; z-index: 9999; }
+    .custom-side-panel.active { visibility: visible; }
+    .panel-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 14, 39, 0.4); backdrop-filter: blur(4px); opacity: 0; transition: 0.3s; z-index: 9998; }
+    .custom-side-panel.active .panel-overlay { opacity: 1; }
+    .panel-content { position: absolute; top: 0; right: -450px; width: 450px; height: 100%; background: white; transition: 0.4s; z-index: 9999; }
+    .custom-side-panel.active .panel-content { right: 0; }
+    .panel-header { padding: 30px; display: flex; justify-content: space-between; align-items: center; }
+</style>
+
+<script>
+    function togglePanel(panelId) {
+        const panel = document.getElementById(panelId);
+        if (panel.classList.contains('active')) {
+            panel.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        } else {
+            panel.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function openEditPanel(id, question, answer) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editQuestion').value = question;
+        document.getElementById('editAnswer').value = answer;
+        document.getElementById('editForm').action = `/myapp/edit_dataset/${id}/`;
+        togglePanel('editPanel');
+    }
+</script>
+
+{% endblock %}

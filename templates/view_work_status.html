@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+
+    {% if messages %}
+    <div id="message-container" class="toast-msg-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} shadow-lg border-0 rounded-pill px-4">
+            <i class="fas fa-info-circle me-2"></i> {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+        <div>
+            <h2 class="fw-bold mb-1">Work Allocation</h2>
+            <p class="text-muted mb-0">Status tracking for maintenance and repairs.</p>
+        </div>
+        <div class="stats-badge shadow-sm bg-white border px-3 py-2 rounded-3">
+            Tasks: <strong>{{ data|length }}</strong>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-xl-4 col-md-6">
+            <div class="work-card border shadow-sm h-100">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top">
+                    <span class="x-small fw-bold text-muted">#{{ forloop.counter }}</span>
+                    <span class="status-pill
+                        {% if i.status == 'Assigned' %}assigned-style
+                        {% elif i.status == 'In Progress' %}inprogress-style
+                        {% else %}completed-style{% endif %}">
+                        {{ i.status }}
+                    </span>
+                </div>
+
+                <div class="p-4">
+                    <div class="d-flex gap-3 mb-4">
+                        {% if i.WORK.ACT.image %}
+                            <img src="{{ i.WORK.ACT.image.url }}" class="rounded-3 border" style="width: 65px; height: 65px; object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-3 bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center border" style="width: 65px; height: 65px;">
+                                <i class="fas fa-tools text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div class="overflow-hidden">
+                            <label class="label-tiny">COMPLAINT DATE: {{ i.WORK.ACT.date }}</label>
+                            <p class="small text-dark fw-bold mb-0 text-truncate-2">{{ i.WORK.ACT.complaint }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="label-tiny">WORK ASSIGNMENT</label>
+                        <div class="fw-bold text-primary small">{{ i.WORK.work_type }}</div>
+                        <div class="small text-muted"><i class="fas fa-map-pin me-1"></i> {{ i.WORK.work_place }},{{ i.WORK.work_description }}</div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border">
+                        <label class="label-tiny">ASSIGNED WORKER</label>
+                        <div class="d-flex align-items-center mt-1">
+                            <div class="worker-avatar me-2">{{ i.WORKER.name|slice:":1" }}</div>
+                            <div>
+                                <div class="fw-bold small">{{ i.WORKER.name }}</div>
+                                <div class="x-small text-muted">{{ i.WORKER.phone }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-top d-flex justify-content-between x-small text-muted">
+                        <span>Allocated: {{ i.assigned_date }}</span>
+                        <span class="fw-bold {% if i.completion_date %}text-success{% endif %}">
+                            Finish: {{ i.completion_date|default:"Pending" }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-3 mt-auto">
+                    {% if i.WORK.ACT.reply == "pending" %}
+                        <button class="btn btn-primary w-100 rounded-pill fw-bold btn-sm shadow-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#replyModal{{ i.WORK.ACT.id }}">
+                            <i class="fas fa-reply me-1"></i> Reply to User
+                        </button>
+                    {% else %}
+                        <div class="alert alert-success py-2 px-3 mb-0 rounded-pill x-small fw-bold text-center border-0">
+                            <i class="fas fa-check-circle me-1"></i> Replied: {{ i.WORK.ACT.reply }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% for i in data %}
+    {% if i.WORK.ACT.reply == "pending" %}
+    <div class="modal fade" id="replyModal{{ i.WORK.ACT.id }}" tabindex="-1" data-bs-backdrop="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered" style="z-index: 1070;">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form method="post" action="/myapp/AdminReplyAnonymousComplaint/{{ i.WORK.ACT.id }}/">
+                    {% csrf_token %}
+                    <div class="modal-header border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">Send Resolution</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body px-4">
+                        <div class="mb-3">
+                            <label class="label-tiny">STUDENT/FACULTY COMPLAINT</label>
+                            <div class="p-3 bg-light rounded-3 small text-muted border fst-italic">
+                                "{{ i.WORK.ACT.complaint }}"
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="label-tiny">OFFICIAL REPLY</label>
+                            <textarea name="reply" class="form-control border-2" rows="4" placeholder="Enter resolution text..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pb-4 px-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Send Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}
+
+<style>
+    /* --- THE MODAL FIX CSS --- */
+    .modal { background: rgba(0, 0, 0, 0.4); } /* Artificial Backdrop */
+    .modal-backdrop { display: none !important; } /* Kill the problematic Backdrop Div */
+
+    /* --- UI ELEMENTS --- */
+    .work-card { border-radius: 20px; background: white; transition: 0.3s; }
+    .work-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important; }
+
+    .status-pill { padding: 4px 12px; border-radius: 50px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .assigned-style { background: #e0f2fe; color: #0369a1; }
+    .inprogress-style { background: #fef3c7; color: #92400e; }
+    .completed-style { background: #dcfce7; color: #15803d; }
+
+    .label-tiny { font-size: 0.65rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+    .worker-avatar { width: 35px; height: 35px; background: #1e293b; color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+    .text-truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .x-small { font-size: 11px; }
+    .toast-msg-container { position: fixed; top: 90px; right: 30px; z-index: 9999; }
+</style>
+
+<script>
+    // Fade messages
+    setTimeout(function() {
+        let msg = document.getElementById('message-container');
+        if (msg) {
+            msg.style.transition = "opacity 0.6s ease";
+            msg.style.opacity = "0";
+            setTimeout(() => msg.remove(), 600);
+        }
+    }, 4000);
+</script>
+{% endblock %}

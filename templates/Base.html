@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Infrastructure | Premium Admin Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1565C0;
+            --accent-green: #2E7D32;
+            --dark-bg: #0A0E27;
+            --light-bg: #F5F7FA;
+            --card-white: #FFFFFF;
+            --text-dark: #263238;
+            --text-gray: #546E7A;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0.03;
+        }
+
+        .animated-background::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(103, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%);
+            animation: moveGradient 20s ease infinite;
+        }
+
+        @keyframes moveGradient {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-50px, -50px) rotate(180deg); }
+        }
+
+        /* Top Navigation Bar */
+        .top-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--gradient-1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 8px 24px rgba(103, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .logo-icon:hover {
+            transform: rotate(10deg) scale(1.05);
+            box-shadow: 0 12px 32px rgba(103, 126, 234, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .user-info h6 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .btn-logout {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+            color: white;
+        }
+
+        /* Main Dashboard */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+
+        .dashboard-header {
+            margin-bottom: 50px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .dashboard-header h2 {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .dashboard-header p {
+            font-size: 16px;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-1);
+            opacity: 0.1;
+            border-radius: 0 20px 0 100%;
+            transition: all 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card:hover::before {
+            width: 150px;
+            height: 150px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        /* Module Cards Grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 2px solid transparent;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(103, 126, 234, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            border-color: rgba(103, 126, 234, 0.3);
+        }
+
+        .module-card:hover::before {
+            opacity: 1;
+        }
+
+        .module-icon-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+
+        .module-card:hover .module-icon-wrapper {
+            transform: scale(1.15) rotate(10deg);
+        }
+
+        .module-card h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .module-card p {
+            font-size: 14px;
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .module-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(103, 126, 234, 0.1);
+            color: var(--primary-blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Special Card Styling */
+        .module-card.special {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .module-card.special h3,
+        .module-card.special p {
+            color: white;
+        }
+
+        .module-card.special .module-icon-wrapper {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Gradient Variations */
+        .gradient-1 { background: var(--gradient-1); }
+        .gradient-2 { background: var(--gradient-2); }
+        .gradient-3 { background: var(--gradient-3); }
+        .gradient-4 { background: var(--gradient-4); }
+
+        .bg-purple { background: rgba(103, 126, 234, 0.1); color: #667eea; }
+        .bg-pink { background: rgba(245, 87, 108, 0.1); color: #f5576c; }
+        .bg-blue { background: rgba(79, 172, 254, 0.1); color: #4facfe; }
+        .bg-green { background: rgba(67, 233, 123, 0.1); color: #43e97b; }
+        .bg-orange { background: rgba(255, 119, 48, 0.1); color: #ff7730; }
+        .bg-teal { background: rgba(56, 249, 215, 0.1); color: #38f9d7; }
+        .bg-indigo { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+
+        /* Content View */
+        #content-view {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: var(--gradient-1);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(103, 126, 234, 0.3);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(103, 126, 234, 0.4);
+            color: white;
+        }
+
+        .content-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar-content {
+                padding: 0 20px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .dashboard-container {
+                padding: 40px 20px;
+            }
+
+            .dashboard-header h2 {
+                font-size: 32px;
+            }
+
+            .stats-grid,
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Delay animations for stagger effect */
+        .module-card:nth-child(1) { animation-delay: 0.1s; }
+        .module-card:nth-child(2) { animation-delay: 0.2s; }
+        .module-card:nth-child(3) { animation-delay: 0.3s; }
+        .module-card:nth-child(4) { animation-delay: 0.4s; }
+        .module-card:nth-child(5) { animation-delay: 0.5s; }
+        .module-card:nth-child(6) { animation-delay: 0.6s; }
+        .module-card:nth-child(7) { animation-delay: 0.7s; }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background"></div>
+
+    <!-- Top Navigation -->
+    <nav class="top-navbar">
+        <div class="navbar-content">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fas fa-city"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Campus Infrastructure</h1>
+                    <p>Administrative Control Panel</p>
+                </div>
+            </div>
+            <div class="user-section">
+                <div class="user-info">
+                    <p>Welcome back,</p>
+                    <h6>Administrator</h6>
+                </div>
+                <a href="/myapp/login_get/" class="btn-logout">
+                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main id="home-view">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <h2>Command Dashboard</h2>
+                <p>Comprehensive campus infrastructure management and monitoring</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon bg-purple">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value">{{personal}}</div>
+                    <div class="stat-label">Total Personnel</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon bg-blue">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="stat-value">{{complaints}}</div>
+                    <div class="stat-label">Active Complaints</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon bg-green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value">{{resolved}}</div>
+                    <div class="stat-label">Resolved Issues</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon bg-orange">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-value">{{avg_rating}}</div>
+                    <div class="stat-label">Average Faculty Rating</div>
+                </div>
+            </div>
+
+            <!-- Module Cards -->
+            <div class="modules-grid">
+                <a href="/myapp/view_department/" class="module-card">
+                    <div class="module-icon-wrapper bg-purple">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <h3>Departments</h3>
+                    <p>Manage organizational structure, academic wings, and administrative hierarchies across campus.</p>
+                    <span class="module-badge">Structure</span>
+                </a>
+
+                <a href="/myapp/view_faculty/" class="module-card">
+                    <div class="module-icon-wrapper bg-blue">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3>Faculty Members</h3>
+                    <p>Comprehensive management of teaching staff, academic personnel, and educator profiles.</p>
+                    <span class="module-badge">Personnel</span>
+                </a>
+
+                <a href="/myapp/view_worker/" class="module-card">
+                    <div class="module-icon-wrapper bg-green">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3>Maintenance Workers</h3>
+                    <p>Coordinate technical teams, maintenance staff, and facility service personnel operations.</p>
+                    <span class="module-badge">Operations</span>
+                </a>
+
+                <a href="/myapp/view_complaints/" class="module-card">
+                    <div class="module-icon-wrapper bg-pink">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h3>Complaints</h3>
+                    <p>Real-time monitoring and resolution of infrastructure issues and service requests.</p>
+                    <span class="module-badge">Support</span>
+                </a>
+
+                <a href="/myapp/AdminViewWorkStatus/" class="module-card">
+                    <div class="module-icon-wrapper bg-orange">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h3>Work Status</h3>
+                    <p>Live tracking of ongoing maintenance projects, repairs, and facility improvements.</p>
+                    <span class="module-badge">Tracking</span>
+                </a>
+
+                <a href="/myapp/view_feedback/" class="module-card">
+                    <div class="module-icon-wrapper bg-teal">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Feedback & Ratings</h3>
+                    <p>Analyze stakeholder feedback, performance metrics, and satisfaction reports.</p>
+                    <span class="module-badge">Analytics</span>
+                </a>
+
+                <a href="/myapp/DatasetView/" class="module-card special">
+                    <div class="module-icon-wrapper">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI Chatbot Dataset</h3>
+                    <p>Train and manage neural network data for intelligent campus infrastructure assistant.</p>
+                    <span class="module-badge" style="background: rgba(255,255,255,0.2); color: white;">AI Powered</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Content View Section -->
+    <section id="content-view">
+        <a href="/myapp/homeget/" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <div class="content-panel">
+            {% block content %}{% endblock %}
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const currentPath = window.location.pathname;
+            const homeView = document.getElementById('home-view');
+            const contentView = document.getElementById('content-view');
+
+            // View Toggle Logic
+            if (currentPath === '/myapp/homeget/' || currentPath === '/' || currentPath === '/admin_home/') {
+                homeView.style.display = 'block';
+                contentView.style.display = 'none';
+            } else {
+                homeView.style.display = 'none';
+                contentView.style.display = 'block';
+            }
+
+            // Add smooth scroll behavior
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

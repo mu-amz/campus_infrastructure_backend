@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container animate__animated animate__fadeIn">
+    <div class="mb-5 text-center">
+        <div class="form-header-circle edit-accent">
+            <i class="fas fa-user-edit"></i>
+        </div>
+        <h2 class="fw-bold mt-3">Edit Faculty Profile</h2>
+        <p class="text-muted">Modify information for <strong>{{ data.name }}</strong></p>
+    </div>
+
+    {% if messages %}
+    <div id="message-container" class="toast-msg-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} shadow-lg border-0 rounded-pill px-4 animate__animated animate__shakeX">
+            <i class="fas fa-exclamation-circle me-2"></i> {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="premium-form-card">
+                <form method="POST" enctype="multipart/form-data" action="/myapp/edit_faculty_post/{{ data.id }}">
+                    {% csrf_token %}
+
+                    <h5 class="section-title mb-4"><i class="fas fa-id-card me-2"></i> Core Details</h5>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="p-form-label">FULL NAME</label>
+                            <input type="text" name="name" class="p-form-control" value="{{ data.name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="p-form-label">DEPARTMENT</label>
+                            <select name="department" class="p-form-select" required>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.id }}" {% if dept.id == data.DEPARTMENT.id %} selected {% endif %}>
+                                        {{ dept.dept_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="p-form-label">EMAIL ADDRESS</label>
+                            <input type="email" name="email" class="p-form-control" value="{{ data.email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="p-form-label">PHONE NUMBER</label>
+                            <input type="number" name="phone" class="p-form-control" value="{{ data.phone }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-5 p-3 rounded" style="background-color: #fcfcfd; border: 1px solid #eef2f7;">
+                        <label class="p-form-label">PROFILE IMAGE CONFIGURATION</label>
+                        <div class="d-flex align-items-center gap-4">
+                            {% if data.photo %}
+                                <div class="position-relative">
+                                    <img src="{{ data.photo.url }}" class="rounded shadow-sm border" style="width: 80px; height: 80px; object-fit: cover;">
+                                    <span class="badge bg-dark position-absolute top-0 start-100 translate-middle p-1 rounded-circle" title="Current Photo">
+                                        <i class="fas fa-check" style="font-size: 8px;"></i>
+                                    </span>
+                                </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <input type="file" name="photo" class="form-control premium-file-input" accept="image/*">
+                                <small class="text-muted mt-1 d-block"><i class="fas fa-info-circle me-1"></i> Leave empty to keep the current profile image.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="section-title mb-4"><i class="fas fa-user-shield me-2"></i> Account Access</h5>
+                    <div class="credentials-box">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="p-form-label text-dark">SYSTEM USERNAME</label>
+                                <input type="text" name="username" class="p-form-control bg-white" value="{{ data.LOGIN.username }}" required>
+                                <small class="text-muted d-block mt-2">Note: Changing the username affects the login identity.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-5">
+                        <a href="/myapp/view_faculty/" class="text-decoration-none text-muted fw-bold">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-dark btn-save-faculty shadow">
+                            Update Profile <i class="fas fa-sync-alt ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Premium Form Styling inherited from Add page */
+    .form-header-circle {
+        width: 60px; height: 60px; background: #0d6efd; color: white;
+        border-radius: 18px; display: flex; align-items: center; justify-content: center;
+        margin: 0 auto; font-size: 1.5rem; box-shadow: 0 10px 20px rgba(13,110,253,0.2);
+    }
+
+    .edit-accent { background: #1e293b; box-shadow: 0 10px 20px rgba(30,41,59,0.2); }
+
+    .premium-form-card {
+        background: white; padding: 50px; border-radius: 25px;
+        border: 1px solid #eef2f7; box-shadow: 0 20px 50px rgba(0,0,0,0.03);
+    }
+
+    .section-title { font-weight: 700; color: #1e293b; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .p-form-label { font-size: 0.75rem; font-weight: 800; color: #94a3b8; margin-bottom: 10px; display: block; }
+
+    .p-form-control, .p-form-select {
+        width: 100%; padding: 12px 18px; border-radius: 12px;
+        border: 2px solid #f1f5f9; background: #f8fafc; transition: 0.3s;
+    }
+
+    .p-form-control:focus, .p-form-select:focus {
+        border-color: #1e293b; background: white; outline: none;
+        box-shadow: 0 0 0 4px rgba(30,41,59,0.05);
+    }
+
+    .premium-file-input { border-radius: 10px; font-size: 0.9rem; }
+
+    .credentials-box { background: #f1f5f9; padding: 25px; border-radius: 18px; }
+
+    .btn-save-faculty {
+        padding: 14px 35px; border-radius: 12px; font-weight: 700; transition: 0.3s;
+    }
+
+    .btn-save-faculty:hover { transform: translateY(-3px); }
+
+    /* Floating Toast Message */
+    .toast-msg-container { position: fixed; top: 100px; right: 30px; z-index: 9999; }
+</style>
+
+<script>
+    // Fade out notifications automatically
+    setTimeout(function() {
+        let msg = document.getElementById('message-container');
+        if (msg) {
+            msg.style.transition = "all 0.6s ease";
+            msg.style.opacity = "0";
+            msg.style.transform = "translateX(20px)";
+            setTimeout(() => msg.remove(), 600);
+        }
+    }, 5000);
+</script>
+{% endblock %}
